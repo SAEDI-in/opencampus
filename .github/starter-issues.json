@@ -1,17 +1,20 @@
 [
   {
-    "title": "Add a room filter to the campus agenda",
-    "body": "Support --room A1 when listing events. Match room names case-insensitively and keep chronological order. Test two different rooms and an empty result.\n\nPlease share your approach before starting and include verification steps in your pull request.",
-    "label": "good first issue"
+    "number": 1,
+    "previous": "Add a room filter to the campus agenda",
+    "title": "Show the next free slot for a busy room",
+    "body": "Let someone click a busy room to find the next free 30-minute slot on the selected day. Account for adjacent events and offer to prefill the event form.\n\nTry the app at https://saedi-in.github.io/opencampus/. Please describe your approach before starting. Include verification steps and a screenshot for interface changes."
   },
   {
-    "title": "Test the boundaries of overlapping room bookings",
-    "body": "Use an in-memory SQLite database to test adjacent events, identical intervals, partial overlaps and different rooms. Check that a rejected booking never changes the agenda.\n\nPlease share your approach before starting and include verification steps in your pull request.",
-    "label": "enhancement"
+    "number": 2,
+    "previous": "Test the boundaries of overlapping room bookings",
+    "title": "Test room conflicts through the event editor",
+    "body": "Add a browser regression test covering edit, conflict, cancel and reload. Confirm adjacent bookings are accepted and editing an event ignores its own ID.\n\nTry the app at https://saedi-in.github.io/opencampus/. Please describe your approach before starting. Include verification steps and a screenshot for interface changes."
   },
   {
-    "title": "Export a day of events as a calendar file",
-    "body": "Add a date filter and export matching events as an iCalendar file. Escape special characters and use stable event identifiers. Include a test with two days of events.\n\nPlease share your approach before starting and include verification steps in your pull request.",
-    "label": "enhancement"
+    "number": 3,
+    "previous": "Export a day of events as a calendar file",
+    "title": "Export a full week of events",
+    "body": "Add a week option alongside the daily calendar download. Honour the current room filter, use a stable event ID and test weeks spanning two months.\n\nTry the app at https://saedi-in.github.io/opencampus/. Please describe your approach before starting. Include verification steps and a screenshot for interface changes."
   }
 ]

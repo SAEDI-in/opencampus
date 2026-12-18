@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>OpenCampus · Campus planner</title>
+    <link rel="stylesheet" href="base.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          <rect width="40" height="40" fill="#006655" rx="12" />
+          <path
+            d="M7 15L20 7L33 15ZM9 31H31M12 20V27M20 20V27M28 20V27"
+            fill="#c5f595"
+            stroke="#c5f595"
+            stroke-width="3"
+            stroke-linecap="round"
+          /></svg
+        >OpenCampus
+      </div>
+      <span class="pill desktop">Local planner</span
+      ><button class="right primary" id="new">＋ Add event</button>
+    </header>
+    <main class="stack">
+      <div class="row wrap">
+        <div>
+          <p class="eyebrow" id="range"></p>
+          <h1>Campus calendar</h1>
+        </div>
+        <div class="right">
+          <button id="prev" aria-label="Previous week">←</button><button id="today">Today</button
+          ><button id="next" aria-label="Next week">→</button
+          ><input type="date" id="jump" aria-label="Jump to date" />
+        </div>
+      </div>
+      <div id="week" aria-label="Week"></div>
+      <div class="layout">
+        <section class="panel pad">
+          <div class="row wrap">
+            <h2 id="heading"></h2>
+            <select id="filter" class="right" aria-label="Filter by room"></select>
+          </div>
+          <div id="agenda" aria-live="polite"></div>
+          <div class="row wrap">
+            <button id="export">↓ Export day (.ics)</button
+            ><button class="ghost right" id="clear">Clear samples</button>
+          </div>
+        </section>
+        <aside class="stack">
+          <section class="feature">
+            <svg viewBox="0 0 260 90" aria-hidden="true">
+              <g fill="none" stroke="#a6e3ba" stroke-width="1.6">
+                <path
+                  d="M10 82H250M28 82V39H61V82M61 82V28L115 6L169 28V82M169 82V39H202V82M57 29H173M53 35H177M55 75H175M115 7V0M81 74V37M98 74V37M115 74V37M132 74V37M149 74V37M35 49H52M35 58H52M35 67H52M178 49H195M178 58H195M178 67H195M227 82V56"
+                />
+                <circle cx="115" cy="21" r="4" />
+                <ellipse cx="227" cy="49" rx="12" ry="21" />
+              </g>
+              <circle cx="193" cy="15" r="11" fill="#cefb89" />
+            </svg>
+            <p id="summary"></p>
+          </section>
+          <section class="panel pad stack">
+            <h2>Room availability</h2>
+            <label>Check this day at<input id="at" type="time" value="14:00" /></label>
+            <div id="rooms"></div>
+          </section>
+          <small
+            >Private to this browser. Bookings here do not reserve a room with your college. All times are
+            local.</small
+          >
+        </aside>
+      </div>
+    </main>
+    <dialog id="dialog">
+      <form class="stack" id="form">
+        <div class="row">
+          <h2 id="formTitle">New event</h2>
+          <button type="button" id="cancel" class="right ghost">Close</button>
+        </div>
+        <label>Event name<input name="title" maxlength="100" required placeholder="Robotics club" /></label>
+        <label
+          >Room<input
+            name="room"
+            maxlength="60"
+            required
+            list="options"
+            placeholder="Choose or add a room" /><datalist id="options"></datalist
+        ></label>
+        <label>Date<input name="day" type="date" min="1900-01-01" max="2200-12-31" required /></label>
+        <div class="row">
+          <label class="grow">Starts<input type="time" name="start" required /></label
+          ><label class="grow">Ends<input type="time" name="end" required /></label>
+        </div>
+        <label
+          >Details<textarea
+            name="details"
+            rows="2"
+            maxlength="1000"
+            placeholder="Organizer, agenda or equipment"
+          ></textarea>
+        </label>
+        <p id="error" role="alert" class="danger"></p>
+        <div class="row">
+          <button type="button" id="remove" class="danger">Delete event</button
+          ><button class="right primary">Save event</button>
+        </div>
+      </form>
+    </dialog>
+    <footer>
+      <span>OpenCampus · SAEDI Labs</span
+      ><a href="https://github.com/SAEDI-in/opencampus">Contribute on GitHub ↗</a>
+    </footer>
+    <div id="notice" role="status"></div>
+    <script src="ui.js"></script>
+    <script src="calendar.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
