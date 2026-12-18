@@ -157,3 +157,111 @@ h1 {
     font-size: 13px;
   }
 }
+#weekRoom {
+  width: auto;
+  max-width: 100%;
+}
+.weeklySummary {
+  margin: 8px 0 14px;
+  min-height: 42px;
+}
+#columns button.room0 {
+  background: #e6edff;
+}
+#columns button.room1 {
+  background: #fff0d6;
+}
+#columns button.room0 time {
+  color: #2d519c;
+}
+#columns button.room1 time {
+  color: #8c4b02;
+}
+#hours {
+  margin: 8px 0 18px;
+  color: var(--muted);
+}
+#columns {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 9px;
+  margin-bottom: 16px;
+}
+#columns section {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  padding: 8px;
+}
+#columns h3 {
+  padding: 9px 4px 14px;
+}
+#columns button {
+  display: grid;
+  justify-content: start;
+  text-align: left;
+  width: 100%;
+  background: var(--tint);
+  border-color: transparent;
+  margin-bottom: 8px;
+  padding: 10px 8px;
+  overflow-wrap: anywhere;
+  grid-template-columns: minmax(0, 1fr);
+}
+#columns time {
+  font-size: 12px;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+#columns small {
+  font-weight: 400;
+}
+#columns button.add {
+  background: transparent;
+  color: var(--muted);
+  border: 1px dashed var(--line);
+}
+#columns button:hover {
+  border-color: var(--accent);
+}
+@media screen and (max-width: 1050px) {
+  #columns {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+}
+@media print {
+  @page {
+    size: landscape;
+    margin: 10mm;
+  }
+  body {
+    background: white;
+  }
+  main {
+    width: 100%;
+    margin: 0;
+  }
+  header,
+  footer,
+  main > .row,
+  #weekRoom,
+  .add,
+  #notice,
+  #removeSamples,
+  #timetable > small {
+    display: none !important;
+  }
+  #columns {
+    gap: 3px;
+  }
+  #columns section {
+    padding: 3px;
+    border-radius: 0;
+  }
+  #columns button {
+    border: 1px solid #bbb;
+    break-inside: avoid;
+    padding: 5px;
+    font-size: 12px;
+  }
+}

@@ -1,6 +1,7 @@
 'use strict';
 const store = 'opencampus.v1',
   e = escapeHTML;
+let weekly = location.hash === '#week';
 let day = stamp(new Date()),
   editing,
   room = '';
@@ -38,13 +39,13 @@ function agenda() {
     .sort((a, b) => a.start.localeCompare(b.start));
 }
 function render() {
-  const start = move(day, -((new Date(day + 'T12:00').getDay() + 6) % 7));
+  const dates = weekDays(day);
   $('#range').textContent = pretty(day, { month: 'long', year: 'numeric' });
   $('#heading').textContent = pretty(day, { weekday: 'long', day: 'numeric', month: 'short' });
   $('#jump').value = day;
   let total = 0;
   $('#week').innerHTML = Array.from({ length: 7 }, (_, i) => {
-    const key = move(start, i),
+    const key = dates[i],
       count = visible().filter((ev) => ev.day === key).length;
     total += count;
     return (
@@ -108,8 +109,9 @@ function render() {
       })
       .join('') || '<p class="muted">Nothing scheduled. Add an event to plan your day.</p>';
   $('#export').disabled = !agenda().length;
-  $('#clear').hidden = !events.some((v) => v.sample);
+  $('#removeSamples').hidden = $('#clear').hidden = !events.some((v) => v.sample);
   availability();
+  renderWeek(dates);
 }
 function availability() {
   const at = $('#at').value;
@@ -135,6 +137,8 @@ function edit(ev) {
   const form = $('#form').elements,
     values = ev || { title: '', day, room: room || standard[0], start: '10:00', end: '11:00', details: '' };
   for (const k of ['day', 'title', 'room', 'start', 'end', 'details']) form[k].value = values[k];
+  form.weeks.value = 1;
+  $('#recurrence').hidden = Boolean(ev);
   $('#remove').hidden = !ev;
   $('#formTitle').textContent = ev ? 'Edit event' : 'New event';
   $('#error').textContent = '';
@@ -144,10 +148,11 @@ $('#new').onclick = () => edit();
 $('#cancel').onclick = () => $('#dialog').close();
 function commit(next) {
   events = next;
-  save(store, events);
+  const saved = save(store, events);
   $('#dialog').close();
   if (!rooms().includes(room)) room = '';
   render();
+  return saved;
 }
 $('#form').onsubmit = (evt) => {
   evt.preventDefault();
@@ -155,33 +160,30 @@ $('#form').onsubmit = (evt) => {
   values.title = values.title.trim();
   values.room = rooms().find((r) => roomKey(r) === roomKey(values.room)) || values.room.trim();
   values.id = editing?.id || uid();
-  const clash = conflict(events, values);
+  const count = editing ? 1 : Number(values.weeks);
+  delete values.weeks;
+  const result = planSeries(events, values, count);
   const error =
     !values.title || !values.room
       ? 'Enter a name and room.'
       : values.start >= values.end
         ? 'The end must be later on the same day.'
-        : clash
-          ? 'Room conflict with ' +
-            clash.title +
-            ' (' +
-            clash.start +
-            ' – ' +
-            clash.end +
-            '). Choose another room or time.'
-          : '';
+        : result.error;
   if (error) {
     $('#error').textContent = error;
     return;
   }
   day = values.day;
   room = '';
-  commit(events.filter((v) => v !== editing).concat(values));
+  const batch = result.batch.map((item, i) => (i ? { ...item, id: uid() } : item));
+  if (batch.length > 1) weekly = true;
+  if (commit(events.filter((v) => v !== editing).concat(batch)) && batch.length > 1)
+    notice('Saved ' + batch.length + ' classes through ' + batch.at(-1).day + '.');
 };
 $('#remove').onclick = () => {
   if (editing && confirm('Delete this event?')) commit(events.filter((v) => v !== editing));
 };
-$('#clear').onclick = () => commit(events.filter((v) => !v.sample));
+$('#removeSamples').onclick = $('#clear').onclick = () => commit(events.filter((v) => !v.sample));
 $('#agenda').onclick = (evt) => {
   const btn = evt.target.closest('button');
   if (btn) edit(events.find((v) => v.id === btn.dataset.id));
@@ -192,15 +194,107 @@ $('#filter').onchange = (ev) => {
   render();
 };
 function go(key) {
-  if (key && /^\d{4}-\d\d-\d\d$/.test(key)) {
+  if (key && key >= '1900-01-01' && key <= '2200-12-31' && /^\d{4}-\d\d-\d\d$/.test(key)) {
     day = key;
     render();
   }
 }
-$('#week').onclick = (ev) => go(ev.target.closest('button')?.dataset.date);
+$('#week').onclick = (ev) => {
+  const date = ev.target.closest('button')?.dataset.date;
+  if (date) {
+    weekly = false;
+    go(date);
+  }
+};
 $('#jump').onchange = (ev) => go(ev.target.value);
 $('#today').onclick = () => go(today());
 $('#prev').onclick = () => go(move(day, -7));
 $('#next').onclick = () => go(move(day, 7));
 $('#export').onclick = () => download('campus-' + day + '.ics', calendar(agenda()), 'text/calendar');
 render();
+
+function renderWeek(dates) {
+  $('.layout').hidden = weekly;
+  $('#week').hidden = weekly;
+  $('#timetable').hidden = $('#printWeek').hidden = !weekly;
+  for (const [id, active] of [
+    ['dayView', !weekly],
+    ['weekView', weekly],
+  ]) {
+    $('#' + id).classList.toggle('active', active);
+    $('#' + id).setAttribute('aria-pressed', String(active));
+  }
+  if (!weekly) return;
+  $('#weekRoom').innerHTML = $('#filter').innerHTML;
+  $('#weekRoom').value = room;
+  const format = (d) => pretty(d, { month: 'short', day: 'numeric', year: 'numeric' });
+  $('#weekTitle').textContent = format(dates[0]) + ' – ' + format(dates[6]);
+  const mins = (t) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3));
+  let total = 0,
+    count = 0;
+  const eventsInView = visible();
+  $('#columns').innerHTML = dates
+    .map((date) => {
+      const list = eventsInView.filter((v) => v.day === date).sort((a, b) => a.start.localeCompare(b.start));
+      count += list.length;
+      const rows = list
+        .map((ev) => {
+          total += mins(ev.end) - mins(ev.start);
+          return (
+            '<button class="room' +
+            (rooms().indexOf(ev.room) % 3) +
+            '" data-event="' +
+            e(ev.id) +
+            '"><time>' +
+            e(ev.start) +
+            ' – ' +
+            e(ev.end) +
+            '</time><strong>' +
+            e(ev.title) +
+            '</strong><small>' +
+            e(ev.room) +
+            (ev.sample ? ' · Sample' : '') +
+            '</small></button>'
+          );
+        })
+        .join('');
+      return (
+        '<section><h3>' +
+        pretty(date, { weekday: 'short', day: 'numeric' }) +
+        '</h3>' +
+        rows +
+        '<button class="add" data-add="' +
+        date +
+        '" aria-label="Add event on ' +
+        date +
+        '">＋ Add</button></section>'
+      );
+    })
+    .join('');
+  $('#hours').textContent =
+    count +
+    ' events · ' +
+    Math.floor(total / 60) +
+    ' h ' +
+    (total % 60) +
+    ' min scheduled' +
+    (room ? ' · ' + room : ' · All rooms');
+}
+$('#columns').onclick = (evt) => {
+  const button = evt.target.closest('button');
+  if (!button) return;
+  if (button.dataset.add) {
+    edit();
+    $('#form').elements.day.value = button.dataset.add;
+  } else edit(events.find((ev) => ev.id === button.dataset.event));
+};
+$('#weekRoom').onchange = $('#filter').onchange;
+$('#printWeek').onclick = () => window.print();
+$('#dayView').onclick = () => {
+  weekly = false;
+  render();
+};
+$('#weekView').onclick = () => {
+  weekly = true;
+  render();
+};

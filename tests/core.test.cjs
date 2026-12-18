@@ -36,3 +36,18 @@ test('calendar export keeps local time, escapes separators and preserves a stabl
   assert.ok(ics.includes('DTSTART:20280228T090000'));
   assert.ok(ics.includes('UID:a@opencampus'));
 });
+const { planSeries, weekDays } = require('../calendar.js');
+test('A later conflict rejects the entire series', () => {
+  const result = planSeries([{ ...event, id: 'other', day: '2028-03-13' }], event, 5);
+  assert.match(result.error, /2028-03-13/);
+  assert.equal(result.batch, undefined);
+});
+test('Weekly scheduling and Monday-based views work across year boundaries', () => {
+  const result = planSeries([], { ...event, day: '2027-12-31' }, 3);
+  assert.deepEqual(
+    result.batch.map((item) => item.day),
+    ['2027-12-31', '2028-01-07', '2028-01-14'],
+  );
+  assert.equal(weekDays('2028-01-01')[0], '2027-12-27');
+  for (const n of [0, 1.2, 21]) assert.ok(planSeries([], event, n).error);
+});

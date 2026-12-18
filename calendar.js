@@ -51,4 +51,35 @@ function calendar(events) {
   }
   return lines.concat('END:VCALENDAR', '').join('\r\n');
 }
-if (typeof module !== 'undefined') module.exports = { stamp, move, conflict, calendar };
+
+function weekDays(day) {
+  const monday = move(day, -((new Date(day + 'T12:00').getDay() + 6) % 7));
+  return Array.from({ length: 7 }, (_, i) => move(monday, i));
+}
+// Validate the complete batch before the caller writes any occurrences.
+function planSeries(events, values, count) {
+  if (!Number.isInteger(count) || count < 1 || count > 20) return { error: 'Choose between 1 and 20 weeks.' };
+  const batch = [];
+  for (let i = 0; i < count; i++) {
+    const day = move(values.day, 7 * i);
+    if (day > '2200-12-31') return { error: 'The last class falls outside the supported date range.' };
+    const item = { ...values, day };
+    const clash = conflict(events, item);
+    if (clash)
+      return {
+        error:
+          'Room conflict on ' +
+          day +
+          ' with ' +
+          clash.title +
+          ' (' +
+          clash.start +
+          ' – ' +
+          clash.end +
+          '). Choose another room or time.',
+      };
+    batch.push(item);
+  }
+  return { batch };
+}
+if (typeof module !== 'undefined') module.exports = { stamp, move, conflict, calendar, planSeries, weekDays };
