@@ -1,0 +1,17 @@
+[
+  {
+    "title": "Add a room filter to the campus agenda",
+    "body": "Support --room A1 when listing events. Match room names case-insensitively and keep chronological order. Test two different rooms and an empty result.\n\nPlease share your approach before starting and include verification steps in your pull request.",
+    "label": "good first issue"
+  },
+  {
+    "title": "Test the boundaries of overlapping room bookings",
+    "body": "Use an in-memory SQLite database to test adjacent events, identical intervals, partial overlaps and different rooms. Check that a rejected booking never changes the agenda.\n\nPlease share your approach before starting and include verification steps in your pull request.",
+    "label": "enhancement"
+  },
+  {
+    "title": "Export a day of events as a calendar file",
+    "body": "Add a date filter and export matching events as an iCalendar file. Escape special characters and use stable event identifiers. Include a test with two days of events.\n\nPlease share your approach before starting and include verification steps in your pull request.",
+    "label": "enhancement"
+  }
+]
