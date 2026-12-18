@@ -2,7 +2,7 @@
 
 Plan campus events, check room availability and export your agenda.
 
-**[Open OpenCampus in your browser](https://saedi-in.github.io/opencampus/)** · [Find an issue](https://github.com/SAEDI-in/opencampus/issues)
+**[Open OpenCampus in your browser](https://saedi.in/labs/opencampus/)** · [Find an issue](https://github.com/SAEDI-in/opencampus/issues)
 
 ![OpenCampus browser interface](preview.png)
 
